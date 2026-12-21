@@ -11,7 +11,7 @@ const video=document.getElementById('video'),message=document.getElementById('me
 const VIDEOS = {
  v1: 'https://samalialavi.github.io/1111-video-player/videos/video1.mp4',
  v2: 'https://samalialavi.github.io/1111-video-player/videos/video2.mp4',
- v3: 'https://samalialavi.github.io/1111-video-player/videos/video3.mp4'
+ v3: 'https://media.githubusercontent.com/media/samalialavi/1111-video-player/main/videos/video3.mp4'
 };
 let lastId='',selected='',busy=false,initialized=false;
 let playbackRequested=false;
@@ -77,12 +77,14 @@ async function apply(c){
  if(!c || c.ok!==true || typeof c.commandId!=='string')throw Error('Invalid player response: expected ok and commandId');
  // First successful response is a baseline, never a playback request.
  // Reset this baseline on each page load, even when the server has an old play command.
- if(!initialized){initialized=true;lastId=c.commandId;playbackRequested=false;video.pause();blackScreen();show('Audio v5; ready for a NEW command');return;}
+ if(!initialized){initialized=true;lastId=c.commandId;playbackRequested=false;video.pause();blackScreen();show('Audio v6; ready for a NEW command');return;}
  if(c.commandId===lastId)return;
  if(c.action==='stop'){playbackRequested=false;blackScreen();video.pause();try{video.currentTime=0}catch(e){};lastId=c.commandId;show('Ready for commands');return;}
  if(!['play','replay'].includes(c.action))return;
  blackScreen();
- const candidate=c.url && !/YOUR-USER|YOUR-REPO/.test(c.url)?c.url:VIDEOS[c.videoId];
+ const legacyVideo3='https://samalialavi.github.io/1111-video-player/videos/video3.mp4';
+ const requestedUrl=c.url===legacyVideo3?VIDEOS.v3:c.url;
+ const candidate=requestedUrl && !/YOUR-USER|YOUR-REPO/.test(requestedUrl)?requestedUrl:VIDEOS[c.videoId];
  if(!candidate)throw Error('No video URL configured');
  const url=new URL(candidate);if(!['https:','http:'].includes(url.protocol))throw Error('Invalid video URL');
  playbackRequested=true;
@@ -95,7 +97,7 @@ async function apply(c){
   video.muted=true;
   await video.play();
   soundEnabled=false;updateSoundButton();
-  showError('Audio v5: browser blocked sound; enable Autoplay Videos in Fully and reload.');
+  showError('Audio v6: browser blocked sound; enable Autoplay Videos in Fully and reload.');
  }
  lastId=c.commandId;
 }
@@ -107,7 +109,7 @@ async function poll(){
   const response=await fetch(url,{cache:'no-store',signal:abort.signal});
   if(!response.ok)throw Error('HTTP '+response.status);
   await apply(await response.json());
-  if(video.paused && !video.error)show('Audio v5; ready for a NEW command');
+  if(video.paused && !video.error)show('Audio v6; ready for a NEW command');
  }catch(e){showError('Connection or playback error: '+e.message+' — retrying automatically');}
  finally{clearTimeout(timer);busy=false;setTimeout(poll,1000)}
 }
